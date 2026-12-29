@@ -1,0 +1,21 @@
+# GitLab Pages 部署（适用于 gitlab.goertek.com 等自建 GitLab）。
+# push 到默认分支后自动执行 npm ci -> npm run build，并把 dist/ 作为 Pages 产物发布。
+# 构建产物是纯静态文件，资源全部是相对路径（vite.config.js 里 base: './'），
+# 所以挂在 GitLab Pages 的项目子路径下也能直接使用。
+
+stages:
+  - deploy
+
+pages:
+  stage: deploy
+  image: node:22-bookworm
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run build
+    - rm -rf public
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

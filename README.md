@@ -57,6 +57,32 @@ npm run model:download  # 重新从 MuJoCo Menagerie 下载 xarm7 模型与网�
 | 暂时突破关节限位 | 打开「忽略关节限位」；此时滑杆范围放宽为 ±360°（hinge）/ ±0.5 m（slide） |
 | 收起侧栏以腾出舞台 | 点左 / 右栏标题右上角的收起按钮；点舞台边缘的小把手再展开 |
 
+## 部署到公司 GitLab Pages（内网在线站点：gitlab.goertek.com）
+
+公司内网的 GitLab 也能用 GitLab Pages 托管这个纯静态站点。仓库已经带好 [`.gitlab-ci.yml`](.gitlab-ci.yml)：把代码推到 `main` 后会自动执行 `npm ci` → `npm run build`，然后把 `dist/` 作为 Pages 产物发布。不需要服务器、后端或数据库。
+
+### 首次上线步骤
+
+1. 登录 <https://gitlab.goertek.com/>，新建一个**空**项目（例如路径 `max.zhangh/vis_mujoco`，不要勾选带 README 初始化）。如果项目还没有，也可以直接按下面第 2 步推送试试——实例若开启了 “push to create” 会自动建项目；否则请先在网页上建好。
+2. 本地加一个 `gitlab` 远端并推送（注意公司 GitLab 的 SSH 端口是 **2222**）：
+
+   ```bash
+   cd D:\Myworkspace\visual_website
+   git remote add gitlab ssh://git@gitlab.goertek.com:2222/max.zhangh/vis_mujoco.git
+   git push -u gitlab main
+   ```
+
+   这台机器上 `git@gitlab.goertek.com` 的 SSH key 已经配置好（`ssh -T -p 2222 git@gitlab.goertek.com` 会显示 `Welcome to GitLab, @max.zhangh!`）。换成自己的路径 / 用户名时把 URL 里的 `max.zhangh` 改掉即可。
+3. 打开项目页面 → **Build → Pipelines**，看 `pages` 这个 job 是否变绿（它会跑 `npm ci`、`npm run build`，再发布 `public/`）。失败时点进 job 看日志。
+4. 成功后到项目 **Deploy → Pages**，那里会显示站点的实际访问地址（自建 GitLab 的 Pages 域名由管理员配置，格式以页面上显示的为准）。
+
+### 说明与注意
+
+- 需要项目所在 GitLab 实例**启用了 GitLab Pages**，并且至少有一个可用的 GitLab Runner；如果 pipeline 一直 `pending`，多半是没有 runner；如果 `pages` job 成功但 Deploy → Pages 没有地址，则可能是实例没开 Pages（需要管理员开启）。
+- 私有项目的 Pages 默认只对项目成员可见；想给同事直接打开，可在项目的 **Settings → General → Visibility** 调整项目可见性，或在 **Deploy → Pages** 里把访问级别放开（视实例版本/设置而定）。
+- `.gitlab-ci.yml` 使用官方 `node:22-bookworm` 镜像；如果公司 Runner 拉不到 Docker Hub 镜像，换成内网镜像仓库里的 Node 22 镜像即可（改 `image:` 一行）。
+- 其余与 GitHub Pages 一样：Vite 的 `base: './'` 让站点在项目子路径下可用；模型与网格文件来自仓库里的 `public/models/xarm7/`。
+
 ## 部署到 GitHub Pages（免费在线站点）
 
 仓库已经带好 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)：把代码推到 `main` 分支后，GitHub 会自动执行 `npm ci` → `npm run build`，并用官方 Pages Action 把 `dist/` 发布成一个静态站点。不需要服务器、后端或数据库——模型加载和解析全部在浏览器本地完成。
