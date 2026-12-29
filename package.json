@@ -1,0 +1,24 @@
+{
+  "name": "articulate-mjcf-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ARTICULATE — a THREE.js MJCF loader and browser-based MuJoCo model viewer.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test:e2e": "node tests/e2e.mjs",
+    "model:download": "node scripts/download-xarm7.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/space-grotesk": "^5.2.5",
+    "three": "^0.182.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0",
+    "vite": "^7.2.0"
+  }
+}

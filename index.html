@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090b0e" />
+    <meta
+      name="description"
+      content="ARTICULATE — 在浏览器里载入 MJCF 机器人模型：xArm7 预置、关节控制、结构树、碰撞体与线框视图。"
+    />
+    <title>ARTICULATE — MJCF Viewer</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <!-- icon sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4.8m0 0L7.4 9.4M12 4.8l4.6 4.6" />
+        <path d="M4.2 15.4v3.4A1.7 1.7 0 0 0 5.9 20.5h12.2a1.7 1.7 0 0 0 1.7-1.7v-3.4" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M4.6 8.8A8 8 0 1 1 4 14.4" />
+        <path d="M4.3 4.2l.5 4.8 4.8-.7" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="1" opacity=".55" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <path d="M4 4.5h16v15H4z" />
+        <path d="M4 9.5h16M4 14.5h16M9.33 4.5v15M14.67 4.5v15" />
+      </symbol>
+      <symbol id="i-axes" viewBox="0 0 24 24">
+        <path d="M6 19.5V5m0 14.5h13M6 19.5l8.5-8.5" />
+        <circle cx="6" cy="19.5" r="1.3" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-collision" viewBox="0 0 24 24">
+        <path d="M12 3.2 20 7.5v8.9L12 20.8 4 16.4V7.5L12 3.2Z" />
+        <path d="m4 7.5 8 4.3 8-4.2M12 11.8v9" />
+      </symbol>
+      <symbol id="i-wire" viewBox="0 0 24 24">
+        <path d="M12 3 20 12l-8 9-8-9 8-9Z" />
+        <path d="M4 12h16M12 3v18" />
+      </symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24">
+        <path d="M12 3v18M3 12h18" />
+        <path d="m9.2 5.8 2.8-2.8 2.8 2.8M9.2 18.2l2.8 2.8 2.8-2.8M5.8 9.2 3 12l2.8 2.8M18.2 9.2 21 12l-2.8 2.8" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5.2v13.6L19.5 12 8 5.2Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+        <rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8" />
+      </symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M9.4 7H17v7.6" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 3.4 22 20.2H2L12 3.4Z" />
+        <path d="M12 9.4v5.2" />
+        <circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m7.8 12.4 2.9 2.9 5.6-6" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5.2" />
+        <circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+    </svg>
+
+    <div id="app" data-ready="false">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path
+                d="M6.5 17.5 12 6.5l5.5 5.6"
+                stroke="#170a04"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="6.5" cy="17.5" r="2.6" fill="#170a04" />
+              <circle cx="12" cy="6.5" r="2.1" fill="#170a04" />
+              <circle cx="17.5" cy="12" r="2.1" fill="#170a04" />
+            </svg>
+          </span>
+          <span class="brand-name">ARTICULATE</span>
+          <span class="brand-sub">MJCF VIEWER <i>/ 01</i></span>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill" id="status-pill" data-state="loading" title="加载状态">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">载入中</span>
+          </div>
+          <a
+            class="top-link"
+            href="https://mujoco.readthedocs.io/en/stable/XMLreference.html"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            MJCF 文档 <span aria-hidden="true">↗</span>
+          </a>
+          <button class="btn btn-primary" id="top-open-btn" type="button">打开模型</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="panel left" id="panel-left" aria-label="模型信息">
+          <button
+            type="button"
+            class="collapse-btn"
+            id="left-collapse"
+            aria-controls="panel-left"
+            aria-expanded="true"
+            aria-label="收起左侧面板"
+            title="收起模型与导入面板"
+            data-tip="收起面板"
+          >
+            <svg class="i i-sm"><use href="#i-chevron" /></svg>
+          </button>
+          <div class="panel-scroll">
+            <div class="section-head">
+              <span class="index">01</span><span>MODEL</span><span class="rule"></span
+              ><span class="zh-sec">模型</span>
+            </div>
+            <div class="model-head">
+              <div class="model-head-text">
+                <h1 id="model-title">xArm7</h1>
+                <p class="model-sub" id="model-sub">UFACTORY · 7-DOF 机械臂 + 夹爪</p>
+              </div>
+              <span class="model-badge" id="model-badge">PRESET</span>
+            </div>
+
+            <div class="stat-grid" aria-label="模型统计">
+              <div class="stat">
+                <span class="stat-value" id="stat-bodies">—</span>
+                <span class="stat-label">BODIES</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value" id="stat-joints">—</span>
+                <span class="stat-label">JOINTS</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value" id="stat-meshes">—</span>
+                <span class="stat-label">MESHES</span>
+              </div>
+              <div class="stat">
+                <span class="stat-value" id="stat-triangles">—</span>
+                <span class="stat-label">TRIANGLES</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-head">
+              <span class="index">02</span><span>MODEL LIBRARY</span><span class="rule"></span
+              ><span class="zh-sec">模型库</span>
+            </div>
+            <button
+              class="model-card"
+              id="preset-xarm7"
+              type="button"
+              data-preset="xarm7"
+              aria-pressed="false"
+              aria-label="载入预置模型 xArm7"
+            >
+              <span class="model-card-thumb" aria-hidden="true">
+                <svg
+                  viewBox="0 0 56 56"
+                  width="46"
+                  height="46"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M8 49.5h18" stroke-width="1.6" opacity=".45" />
+                  <path d="M14 44V36l11-6 7 3 3-11-4-8" stroke-width="2.2" />
+                  <circle cx="14" cy="46" r="3.6" stroke-width="1.8" />
+                  <circle cx="25" cy="30" r="2.2" fill="currentColor" stroke="none" />
+                  <circle cx="35" cy="33" r="2.2" fill="currentColor" stroke="none" />
+                  <circle cx="31" cy="19" r="2.2" fill="currentColor" stroke="none" />
+                  <path d="M27 11.4l4.2-2.4 4 6.4M31 19l5.2 4.2" stroke-width="1.8" />
+                  <path d="M22.5 38.5h8" stroke-width="1.2" opacity=".5" />
+                  <path d="M43 6.5l3 3m0-3-3 3" stroke-width="1.2" opacity=".55" />
+                </svg>
+              </span>
+              <span class="model-card-text">
+                <strong>xArm7</strong>
+                <small>UFACTORY · 7-DOF + Gripper</small>
+              </span>
+              <span class="model-card-check" aria-hidden="true"></span>
+            </button>
+
+            <div class="divider divider-spaced"></div>
+
+            <div class="section-head">
+              <span class="index">03</span><span>IMPORT</span><span class="rule"></span
+              ><span class="zh-sec">载入本地</span>
+            </div>
+            <div
+              class="dropzone"
+              id="dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="导入本地 MJCF：把文件或文件夹拖到这里，或按回车选择文件"
+            >
+              <svg class="i dz-icon"><use href="#i-upload" /></svg>
+              <span class="dz-title">拖入 MJCF 文件或文件夹</span>
+              <span class="dz-sub">.xml + .stl / .obj&nbsp;&nbsp;·&nbsp;&nbsp;全程本地解析</span>
+              <span class="dz-actions">
+                <button
+                  type="button"
+                  class="link-btn"
+                  id="pick-files-btn"
+                  title="请同时选中 .xml 与它引用的网格文件"
+                >
+                  选择文件
+                </button>
+                <span class="dz-sep" aria-hidden="true">/</span>
+                <button type="button" class="link-btn" id="pick-folder-btn">选择文件夹</button>
+              </span>
+            </div>
+
+            <div class="source-meta">
+              <div class="source-line">
+                <span class="source-key">FILE</span>
+                <span class="source-value" id="file-name">xarm7.xml</span>
+              </div>
+              <a
+                class="source-link"
+                id="source-link"
+                href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/ufactory_xarm7"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                mujoco_menagerie · ufactory_xarm7
+                <svg class="i i-xs"><use href="#i-arrow-up-right" /></svg>
+              </a>
+            </div>
+
+            <details class="diag" id="diag" hidden>
+              <summary>
+                <span>诊断提示</span>
+                <span class="diag-count" id="diag-count">0</span>
+              </summary>
+              <ul id="diag-list"></ul>
+            </details>
+          </div>
+
+          <footer class="left-foot">
+            <span>THREE.JS</span><span aria-hidden="true">·</span><span>MJCF</span>
+            <span class="left-foot-gap" aria-hidden="true"></span>
+            <span>LOCAL-FIRST</span>
+          </footer>
+        </aside>
+
+        <main class="stage-wrap" id="stage-wrap" aria-label="三维视口">
+          <canvas id="gl" aria-label="MJCF 模型三维视图"></canvas>
+
+          <div class="stage-topbar">
+            <div class="stage-info">
+              <div class="stage-chip"><span class="dot" aria-hidden="true"></span>Z-UP · PERSPECTIVE</div>
+        <div class="stage-hint">拖拽旋转 · 右键平移 · 滚轮缩放 · 开启「关节拖动」后点选连杆并拖动</div>
+            </div>
+            <div class="view-cluster">
+              <div class="view-switch" role="group" aria-label="视角">
+                <button type="button" class="view-btn is-active" data-view="iso" aria-pressed="true">ISO</button>
+                <button type="button" class="view-btn" data-view="front" aria-pressed="false">FRONT</button>
+                <button type="button" class="view-btn" data-view="top" aria-pressed="false">TOP</button>
+              </div>
+              <button
+                type="button"
+                class="icon-btn"
+                id="fit-btn"
+                title="适配视图 (F)"
+                aria-label="适配视图"
+              >
+                <svg class="i"><use href="#i-fit" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="overlay-rail" role="group" aria-label="视图工具与叠加层">
+            <span class="rail-label" aria-hidden="true">TOOLS</span>
+            <button
+              type="button"
+              class="overlay-btn"
+              id="joint-drag-btn"
+              aria-pressed="false"
+              aria-label="关节拖动"
+          data-tip="关节拖动：点选连杆高亮后拖动"
+            >
+              <svg class="i"><use href="#i-drag" /></svg>
+            </button>
+            <span class="rail-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="overlay-btn"
+              data-overlay="grid"
+              aria-pressed="true"
+              aria-label="网格基面"
+              data-tip="网格基面"
+            >
+              <svg class="i"><use href="#i-grid" /></svg>
+            </button>
+            <button
+              type="button"
+              class="overlay-btn"
+              data-overlay="axes"
+              aria-pressed="false"
+              aria-label="坐标轴"
+              data-tip="坐标轴"
+            >
+              <svg class="i"><use href="#i-axes" /></svg>
+            </button>
+            <button
+              type="button"
+              class="overlay-btn"
+              data-overlay="collision"
+              aria-pressed="false"
+              aria-label="碰撞体"
+              data-tip="碰撞体"
+            >
+              <svg class="i"><use href="#i-collision" /></svg>
+            </button>
+            <button
+              type="button"
+              class="overlay-btn"
+              data-overlay="wireframe"
+              aria-pressed="false"
+              aria-label="线框"
+              data-tip="线框"
+            >
+              <svg class="i"><use href="#i-wire" /></svg>
+            </button>
+          </div>
+
+          <div class="transport" role="group" aria-label="姿态">
+            <span class="transport-label" aria-hidden="true">POSE</span>
+            <button type="button" class="chip-btn" id="btn-zero" aria-pressed="false" title="所有关节回到参考位" disabled>
+              零位
+            </button>
+            <button type="button" class="chip-btn" id="btn-home" aria-pressed="false" title="应用关键帧 home" disabled>
+              Home
+            </button>
+            <span class="transport-sep" aria-hidden="true"></span>
+            <button type="button" class="play-btn" id="btn-animate" aria-pressed="false" disabled title="演示关节运动（空格）">
+              <svg class="i" id="play-icon"><use href="#i-play" /></svg>
+              <span id="play-label">演示动画</span>
+            </button>
+          </div>
+
+          <div class="stage-loader" id="stage-loader" hidden aria-live="polite">
+            <div class="loader-card" id="loader-card">
+              <div class="loader-head">
+                <span class="spinner" aria-hidden="true"></span>
+                <div class="loader-titles">
+                  <span class="loader-title" id="loader-title">正在载入模型</span>
+                  <span class="loader-detail" id="loader-detail">解析 MJCF…</span>
+                </div>
+                <span class="loader-pct" id="loader-pct">—</span>
+              </div>
+              <div class="loader-track"><span class="loader-bar" id="loader-bar"></span></div>
+            </div>
+          </div>
+
+          <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+            <div class="drop-overlay-card">
+              <svg class="i drop-overlay-icon"><use href="#i-upload" /></svg>
+              <strong>松手即可载入</strong>
+              <span>MJCF / XML 模型与 STL / OBJ 网格</span>
+            </div>
+          </div>
+
+          <div class="toasts" id="toasts" aria-live="polite"></div>
+        </main>
+
+        <aside class="panel right" id="panel-right" aria-label="检视面板">
+          <button
+            type="button"
+            class="collapse-btn"
+            id="right-collapse"
+            aria-controls="panel-right"
+            aria-expanded="true"
+            aria-label="收起右侧面板"
+            title="收起检视与关节面板"
+            data-tip="收起面板"
+          >
+            <svg class="i i-sm"><use href="#i-chevron" /></svg>
+          </button>
+          <div class="panel-head">
+            <div class="section-head">
+              <span class="index">04</span><span>INSPECT</span><span class="rule"></span
+              ><span class="zh-sec">检视</span>
+            </div>
+            <div class="tabs" role="tablist" aria-label="检视面板">
+              <button
+                class="tab is-active"
+                id="tab-joints-btn"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="tab-joints"
+                data-tab="joints"
+              >
+                关节 <span class="tab-count" id="tab-count-joints">—</span>
+              </button>
+              <button
+                class="tab"
+                id="tab-tree-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tab-tree"
+                data-tab="tree"
+                tabindex="-1"
+              >
+                结构 <span class="tab-count" id="tab-count-tree">—</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-body" id="tab-joints" role="tabpanel" aria-labelledby="tab-joints-btn">
+            <div class="joints-scroll" id="joints-scroll">
+              <div class="panel-placeholder">模型载入后，可动关节会出现在这里。</div>
+            </div>
+          </div>
+
+          <div class="tab-body" id="tab-tree" role="tabpanel" aria-labelledby="tab-tree-btn" hidden>
+            <div class="tree-toolbar">
+              <span class="tree-hint">BODY 层级 · 点击行聚焦</span>
+              <button type="button" class="text-btn" id="tree-show-all">全部显示</button>
+            </div>
+            <div class="tree-scroll" id="tree-scroll">
+              <div class="panel-placeholder">载入模型后显示结构树。</div>
+            </div>
+          </div>
+
+          <footer class="right-foot">
+            <div class="switch-row">
+              <div>
+              <div class="switch-title">防穿模保护</div>
+              <div class="switch-desc">关节运动避开地面与连杆相互穿透</div>
+              </div>
+              <button
+                type="button"
+                class="switch"
+                id="ground-guard"
+                role="switch"
+                aria-checked="true"
+                aria-label="地面防穿模"
+              >
+                <span></span>
+              </button>
+            </div>
+            <div class="switch-row">
+              <div>
+                <div class="switch-title">忽略关节限位</div>
+                <div class="switch-desc">安全行程之外仍可拖动关节</div>
+              </div>
+              <button
+                type="button"
+                class="switch"
+                id="ignore-limits"
+                role="switch"
+                aria-checked="false"
+                aria-label="忽略关节限位"
+              >
+                <span></span>
+              </button>
+            </div>
+          </footer>
+        </aside>
+
+        <button
+          type="button"
+          class="reopen-btn reopen-left"
+          id="left-reopen"
+          aria-controls="panel-left"
+          aria-expanded="false"
+          aria-label="展开左侧面板"
+          title="展开模型与导入面板"
+          data-tip="展开面板"
+          hidden
+        >
+          <svg class="i i-sm"><use href="#i-chevron" /></svg>
+        </button>
+        <button
+          type="button"
+          class="reopen-btn reopen-right"
+          id="right-reopen"
+          aria-controls="panel-right"
+          aria-expanded="false"
+          aria-label="展开右侧面板"
+          title="展开检视与关节面板"
+          data-tip="展开面板"
+          hidden
+        >
+          <svg class="i i-sm"><use href="#i-chevron" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <input type="file" id="file-input" accept=".xml,.stl,.obj" multiple hidden />
+    <input type="file" id="folder-input" webkitdirectory multiple hidden />
+
+    <dialog class="dialog" id="main-dialog" aria-labelledby="main-dialog-title">
+      <div class="dialog-head">
+        <h2 id="main-dialog-title">选择 MJCF 文件</h2>
+        <p id="main-dialog-sub">这个文件夹里有多个模型文件，你想打开哪一个？</p>
+      </div>
+      <div class="dialog-list" id="main-dialog-list"></div>
+      <div class="dialog-foot">
+        <button type="button" class="chip-btn" id="main-dialog-cancel">取消</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
