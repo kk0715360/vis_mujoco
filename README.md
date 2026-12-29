@@ -77,7 +77,7 @@ npm run model:download  # 重新从 MuJoCo Menagerie 下载 xarm7 模型与网�
    如果是从别处拿到的源码（还没有 git 仓库），先补上 `git init -b main && git add . && git commit -m "ARTICULATE MJCF viewer"` 再执行上面的两行。
 
    `.gitignore` 已排除 `node_modules/`、`dist/`、`.scratch/`、`.npm-cache/`、`tests/output/`；会上传源码、`tests/`、`docs/` 和 `public/models/xarm7/`（16 个 STL，约 4.35 MB），这些模型文件是网站在线加载测试模型所必需的，**不要**排除 `public/`。
-3. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**（不要选 “Deploy from a branch”）。
+3. 工作流里的 `configure-pages` 带了 `enablement: true`，首次运行会尝试自动为仓库启用 Pages（构建类型：GitHub Actions）。如果 Actions 仍然在 **Configure Pages** 这一步报 `Get Pages site failed`，手动到 **Settings → Pages → Build and deployment** 把 **Source** 设为 **GitHub Actions**（不要选 “Deploy from a branch”），然后到 Actions 里点 **Re-run all jobs**。
 4. 等 Actions 页面里 “Deploy to GitHub Pages” 这条工作流变绿（通常 1–2 分钟）。之后页面地址是：
 
    ```
